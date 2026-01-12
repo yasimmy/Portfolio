@@ -1,0 +1,148 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  login     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id                String   @id @default(cuid())
+  siteName          String
+  metaTitle         String
+  metaDescription   String
+  aboutMe           String   @default("")
+  email             String   @default("")
+  github            String   @default("")
+  telegram          String   @default("")
+  defaultTheme      String   @default("dark")
+  accentColor       String   @default("#3b82f6")
+  glassIntensity    Float    @default(0.12)
+  blurStrength      Int      @default(12)
+  animationsEnabled Boolean  @default(true)
+  effectsType       String   @default("particles")
+  effectsEnabled    Boolean  @default(true)
+  effectsDensity    Int      @default(50)
+  effectsSpeed      Float    @default(1.0)
+  motionIntensity   Float    @default(1.0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Hero {
+  id          String   @id @default(cuid())
+  title       String
+  subtitle    String
+  ctaPrimary  String   @default("View Projects")
+  ctaSecondary String  @default("Contact Me")
+  ctaPrimaryLink String @default("/projects")
+  ctaSecondaryLink String @default("/p/contacts")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  level       Int      @default(50)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  shortDescription String
+  fullDescription String
+  techStack     String
+  githubUrl     String   @default("")
+  demoUrl       String   @default("")
+  pinned        Boolean  @default(false)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Experience {
+  id          String   @id @default(cuid())
+  title       String
+  company     String
+  description String
+  startDate   String
+  endDate     String?
+  current     Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Page {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  content     String
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Changelog {
+  id          String   @id @default(cuid())
+  version     String
+  type        String   // feature, fix, update, breaking
+  title       String
+  description String
+  pinned      Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Visit {
+  id            String   @id @default(cuid())
+  ip            String
+  ipHash        String   // SHA-256 hash of IP + User-Agent for anonymization
+  userAgent     String
+  deviceType    String   // desktop, mobile, tablet
+  os            String
+  browser       String
+  country       String?
+  referrer      String?
+  sessionId     String
+  visitorId     String   // Hash-based unique visitor ID
+  createdAt     DateTime @default(now())
+  
+  pageViews     PageView[]
+  
+  @@index([createdAt])
+  @@index([visitorId])
+  @@index([sessionId])
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  visitId   String
+  visit     Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  url       String
+  createdAt DateTime @default(now())
+  
+  @@index([url])
+  @@index([createdAt])
+}
+
